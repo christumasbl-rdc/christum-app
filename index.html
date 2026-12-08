@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CHRISTUM ASBL</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#2f8fcf"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="CHRISTUM">
+<style>
+:root{--b:#2f8fcf;--bd:#1c6ea4;--k:#232323;--g:#5c6670;--l:#dde4ea;--bg:#f2f5f8;--r:#c0392b;--ok:#1e8e4e}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--k);padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+#app{min-height:100dvh;display:flex;flex-direction:column}
+header.top{background:var(--k);color:#fff;border-bottom:4px solid var(--b);display:flex;align-items:center;gap:10px;padding:8px 14px}
+header.top img{width:38px;height:38px;border-radius:50%;background:#fff}
+header.top b{flex:1;font-size:15px;line-height:1.2}header.top small{display:block;font-weight:400;opacity:.7;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.wrap{display:flex;flex:1;flex-direction:column}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--l);display:flex;overflow-x:auto;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);z-index:5}
+nav a{flex:1;min-width:76px;text-align:center;padding:9px 6px;font-size:12.5px;color:var(--g);text-decoration:none;border-top:3px solid transparent;cursor:pointer}
+nav a.on{color:var(--bd);font-weight:600;border-top-color:var(--b)}
+main{flex:1;padding:14px 14px 90px;width:100%;max-width:1100px;margin:auto}
+@media(min-width:820px){.wrap{flex-direction:row}nav{position:static;flex-direction:column;width:190px;border-top:0;border-right:1px solid var(--l);padding-top:10px}nav a{text-align:left;border-top:0;border-left:3px solid transparent;padding:11px 16px;font-size:15px}nav a.on{border-left-color:var(--b)}main{padding-bottom:30px}}
+h2{font-size:20px;margin:6px 0 12px}h3{font-size:16px;margin:16px 0 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px}
+.tile{background:#fff;border:1px solid var(--l);border-radius:8px;padding:12px}.tile b{display:block;font-size:26px;color:var(--bd)}.tile span{color:var(--g);font-size:13px}
+.box{background:#fff;border:1px solid var(--l);border-radius:8px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.item{background:#fff;border:1px solid var(--l);border-radius:8px;padding:11px 12px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;cursor:pointer;align-items:center}
+.item small{color:var(--g);display:block}
+.tag{font-size:12px;padding:2px 8px;border-radius:10px;background:#e8f2fa;color:var(--bd);white-space:nowrap}.tag.valide,.tag.actif{background:#e3f4ea;color:var(--ok)}.tag.suspendue,.tag.suspendu,.tag.en_attente,.tag.en_revision{background:#fff1d6;color:#8a5a00}.tag.revoquee,.tag.renvoye,.tag.expiree,.tag.inactif,.tag.archive{background:#fbe4e1;color:var(--r)}
+input,select,textarea{width:100%;font:inherit;padding:10px;border:1px solid #b9c4cd;border-radius:6px;background:#fff;margin:3px 0 10px}
+label{font-size:13.5px;color:var(--g)}textarea{min-height:70px}
+.btn{font:inherit;font-weight:600;background:var(--b);color:#fff;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;margin:3px 4px 3px 0}.btn.sec{background:#fff;color:var(--bd);border:1px solid var(--b)}.btn.dg{background:#fff;color:var(--r);border:1px solid var(--r)}
+.bar{height:9px;background:var(--l);border-radius:5px;overflow:hidden;margin:5px 0}.bar i{display:block;height:100%;background:var(--b)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#md{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}#md.on{display:flex}
+#md>div{background:var(--bg);width:100%;max-width:640px;max-height:92dvh;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:820px){#md{align-items:center}#md>div{border-radius:14px}}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(30px);background:var(--k);color:#fff;padding:10px 16px;border-radius:8px;opacity:0;transition:.2s;z-index:30;max-width:90%;pointer-events:none}#toast.show{opacity:1;transform:translateX(-50%)}#toast.err{background:var(--r)}
+.login{max-width:380px;margin:8vh auto;padding:0 18px}.login img{width:96px;display:block;margin:0 auto 10px}.login h1{text-align:center;font-size:20px}.hint{font-size:13px;color:var(--g)}
+.ver{max-width:440px;margin:6vh auto;padding:20px;text-align:center}.ver .st{font-size:24px;font-weight:700;padding:16px;border-radius:10px;color:#fff;margin:14px 0}
+.cd{width:85.6mm;height:54mm;position:relative;overflow:hidden;background:#fff;border:.2mm solid #c5d0d9;border-radius:3mm;color:#222;font-size:2.6mm;line-height:1.25}
+.cd .t{position:absolute;top:2mm;left:0;right:0;text-align:center;font-weight:800;font-size:4mm}
+.cd .ph{position:absolute;left:3mm;top:9mm;width:23mm;height:27mm;object-fit:cover;background:#e5ebf0;border-radius:1mm}
+.cd .nm{position:absolute;left:28.5mm;top:11mm;width:35mm;font-weight:700;font-size:3.5mm}.cd .fn{position:absolute;left:28.5mm;top:21mm;width:35mm;font-size:3mm;color:#444}.cd .mt{position:absolute;left:28.5mm;top:29mm;font-weight:800;font-size:3.6mm}
+.cd .lg{position:absolute;right:3mm;top:8mm;width:15mm;height:15mm;border-radius:50%}.cd .qr{position:absolute;right:3mm;top:24mm;width:15mm;height:15mm}.cd .qr svg{width:100%;height:100%}
+.cd .bd{position:absolute;left:0;right:0;bottom:0;height:13mm;background:#2f8fcf}.cd .bd div{position:absolute;left:12mm;right:0;top:2.5mm;bottom:0;background:#2b2b2b;color:#fff;padding:1.5mm 3mm;font-size:2.4mm;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
+.cd.v .t{font-size:6.2mm;left:3mm;right:3mm;top:3mm}.cd.v .fl{position:absolute;left:50%;top:14mm;width:12mm;transform:translateX(-50%)}
+.cd.v .tx{position:absolute;left:0;right:0;bottom:0;height:26mm;background:#2f8fcf;color:#fff;font-weight:700;text-align:center;padding:3mm 4mm;font-size:3mm}
+#sheet{display:none}
+@media print{@page{size:A4;margin:5mm}body{background:#fff;padding:0}#app,#md,#toast{display:none!important}#sheet{display:block}.pg{display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:1mm;justify-content:center;break-after:page}.pg .cd{border:.2mm dashed #888;border-radius:0}}
+</style></head><body>
+<div id="app"></div><div id="sheet"></div><div id="md"><div id="mdc"></div></div><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const SB=supabase.createClient('https://getllfivczzflpbtvmbi.supabase.co','sb_publishable_Zw9a-7U03ek6NdCRq4pBMg_4vEHgZ9s');
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={perms:[],view:'accueil',q:'',st:''},can=p=>S.perms.includes(p),nn=v=>v===''||v==null?null:v;
+const LB={brouillon:'Brouillon',en_attente:'En attente',actif:'Actif',suspendu:'Suspendu',inactif:'Inactif',archive:'Archivé',valide:'Valide',suspendue:'Suspendue',revoquee:'Révoquée',remplacee:'Remplacée',expiree:'Expirée',en_revision:'En revision',renvoye:'Renvoyé',valide_final:'Validé (national)',comite_directeur:'Comité directeur',base:'Base',coordination_territoriale:'Coord. territoriale',coordination_provinciale:'Coord. provinciale',coordination_nationale:'Coord. nationale'};
+const tag=s=>`<span class="tag ${s}">${LB[s]||s}</span>`;
+function toast(m,e){const t=$('#toast');t.textContent=m;t.className=e?'err show':'show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',4500)}
+const fail=e=>{console.error(e);toast(e?.message||String(e),1)};
+const ok=async(p,msg)=>{const r=await p;if(r.error){fail(r.error);return false}if(msg)toast(msg);return r};
+const open=h=>{$('#mdc').innerHTML=h;$('#md').className='on'},close=()=>{$('#md').className=''};
+$('#md').onclick=e=>{if(e.target.id==='md')close()};
+
+/* ---------- Vérification publique (QR) ---------- */
+async function verif(t){
+  $('#app').innerHTML='<div class="ver"><p>Vérification en cours…</p></div>';
+  const {data,error}=await SB.rpc('verifier_carte',{p_jeton:t});const r=data?.[0];
+  const C={valide:['Carte valide','#1e8e4e'],expiree:['Carte expirée','#c0392b'],suspendue:['Carte suspendue','#d98a00'],revoquee:['Carte révoquée','#c0392b'],remplacee:['Carte remplacée : non valide','#c0392b'],inconnue:['Carte inconnue','#5c6670']};
+  const [l,c]=C[r?.statut_affiche]||C.inconnue;
+  $('#app').innerHTML=`<div class="ver"><img src="logo.png" width="80" alt=""><h2>CHRISTUM ASBL</h2><div class="st" style="background:${c}">${error?'Vérification impossible (connexion requise)':l}</div>${r&&r.nom_complet?`<div class="box" style="text-align:left"><b>${esc(r.nom_complet)}</b><br>Matricule : ${esc(r.matricule)}<br>Fonction : ${esc(r.fonction||'—')}<br>Organisation : ${esc(r.organisation||'—')}${r.date_expiration?'<br>Valable jusqu’au '+r.date_expiration:''}</div>`:''}<p class="hint">Le statut est lu en direct sur le serveur. Sans connexion Internet, une carte ne peut pas être vérifiée de façon fiable.</p></div>`;
+}
+
+/* ---------- Connexion ---------- */
+function login(){
+  $('#app').innerHTML=`<form class="login" id="lf"><img src="logo.png" alt=""><h1>CHRISTUM ASBL<br><small style="font-weight:400;color:var(--g)">Identification, comités et projets</small></h1>
+  <label>Adresse e-mail</label><input name="e" type="email" autocomplete="username" required>
+  <label>Mot de passe</label><input name="p" type="password" autocomplete="current-password" required>
+  <button class="btn" style="width:100%">Se connecter</button>
+  <p style="text-align:center"><a href="#" id="fp">Mot de passe oublié</a></p>
+  <p class="hint">Installer l’application : Android, menu ⋮ puis « Installer l’application ». iPhone, bouton Partager puis « Sur l’écran d’accueil ».</p></form>`;
+  $('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const r=await SB.auth.signInWithPassword({email:f.get('e').trim(),password:f.get('p')});if(r.error)return fail({message:'Connexion refusée : e-mail ou mot de passe incorrect.'});start()};
+  $('#fp').onclick=async e=>{e.preventDefault();const m=$('#lf').e.value.trim();if(!m)return toast('Saisissez d’abord votre e-mail',1);const r=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});r.error?fail(r.error):toast('E-mail de réinitialisation envoyé')};
+}
+async function start(){
+  const {data:{user}}=await SB.auth.getUser();if(!user)return login();S.uid=user.id;
+  const [p,pr]=await Promise.all([SB.rpc('mes_permissions'),SB.from('profils').select('email,nom_complet,actif').eq('id',user.id).maybeSingle()]);
+  S.perms=p.data||[];S.me=pr.data;
+  if(!S.me||!S.me.actif){await SB.auth.signOut();login();return toast('Compte non activé : contactez l’administrateur.',1)}
+  const N=[['accueil','Accueil',1],['membres','Membres',can('membres.voir')],['cartes','Cartes',can('cartes.voir')],['rapports','Rapports',can('rapports.voir')],['projets','Projets',can('projets.voir')],['params','Réglages',can('parametres.gerer')]].filter(n=>n[2]);
+  $('#app').innerHTML=`<header class="top"><img src="logo.png" alt=""><b>CHRISTUM ASBL<small>${esc(S.me.nom_complet||S.me.email)}</small></b><button class="btn sec" id="lo">Quitter</button></header><div class="wrap"><nav>${N.map(n=>`<a data-v="${n[0]}">${n[1]}</a>`).join('')}</nav><main id="main"></main></div>`;
+  $('#lo').onclick=async()=>{await SB.auth.signOut();login()};
+  document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>go(a.dataset.v));go('accueil');
+}
+async function go(v){S.view=v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#main').innerHTML='<p>Chargement…</p>';try{$('#main').innerHTML=await V[v]();(V[v+'_i']||(()=>{}))()}catch(e){fail(e);$('#main').innerHTML='<p>Une erreur est survenue. Vérifiez votre connexion.</p>'}}
+const bar=(r,c,u,t)=>`<div class="box"><b>${esc(r)}</b><div class="bar"><i style="width:${Math.min(100,t||0)}%"></i></div><small>${c!=null?c:0}${u?' '+esc(u):''} · ${t==null?'taux non calculable':t+' %'}</small></div>`;
+
+const V={
+async accueil(){
+  const [s,a,i]=await Promise.all([SB.rpc('stats_tableau_de_bord'),SB.from('v_alertes').select('*').limit(8),SB.from('v_indicateurs_suivi').select('intitule,valeur_realisee,unite,taux_realisation').limit(6)]);
+  const d=s.data||{},T=[['membres_internes','Membres internes'],['membres_externes','Membres externes'],['membres_actifs','Membres actifs'],['comites_directeurs','Comités directeurs'],['cartes_en_attente','Dossiers à valider'],['cartes_valides','Cartes valides'],['cartes_expirees','Cartes expirées'],['cartes_suspendues_revoquees','Suspendues / révoquées'],['projets_en_preparation','Projets en préparation'],['projets_en_cours','Projets en cours'],['projets_termines','Projets terminés'],['activites_realisees','Activités comptées'],['rapports_en_revision','Rapports en revision'],['rapports_renvoyes','Rapports renvoyés']];
+  return `<h2>Tableau de bord</h2><div class="tiles">${T.map(([k,l])=>`<div class="tile"><b>${d[k]??0}</b><span>${l}</span></div>`).join('')}</div>
+  <h3>Alertes</h3>${(a.data||[]).map(x=>`<div class="box">${esc(x.libelle)}</div>`).join('')||'<p class="hint">Aucune alerte.</p>'}
+  <h3>Avancement des indicateurs</h3>${(i.data||[]).map(x=>bar(x.intitule,x.valeur_realisee,x.unite,x.taux_realisation)).join('')||'<p class="hint">Aucun indicateur visible.</p>'}`},
+
+async membres(){
+  let q=SB.from('membres').select('id,nom_complet,type,statut,matricule,fonctions!fonction_id(libelle)').order('created_at',{ascending:false}).limit(100);
+  if(S.q)q=q.ilike('nom_complet','%'+S.q.replace(/[%,]/g,'')+'%');if(S.st)q=q.eq('statut',S.st);
+  const {data,error}=await q;if(error)throw error;
+  return `<div class="row"><h2>Membres</h2>${can('membres.creer')?'<button class="btn" data-a="newM">+ Nouveau membre</button>':''}</div>
+  <div class="grid2"><input id="sq" placeholder="Rechercher un nom" value="${esc(S.q)}"><select id="ss"><option value="">Tous les statuts</option>${['brouillon','en_attente','actif','suspendu','inactif','archive'].map(s=>`<option value="${s}" ${S.st===s?'selected':''}>${LB[s]}</option>`).join('')}</select></div>
+  ${data.map(m=>`<div class="item" data-a="showM" data-i="${m.id}"><div><b>${esc(m.nom_complet)}</b><small>${m.type==='interne'?'Interne':'Externe'}${m.fonctions?' · '+esc(m.fonctions.libelle):''}${m.matricule?' · '+m.matricule:''}</small></div>${tag(m.statut)}</div>`).join('')||'<p class="hint">Aucun membre. Appuyez sur « Nouveau membre ».</p>'}`},
+membres_i(){let t;$('#sq').oninput=e=>{clearTimeout(t);t=setTimeout(()=>{S.q=e.target.value;go('membres')},400)};$('#ss').onchange=e=>{S.st=e.target.value;go('membres')}},
+
+async cartes(){
+  const {data,error}=await SB.from('cartes').select('id,statut,jeton,date_delivrance,date_expiration,membres!membre_id(id,nom_complet,matricule,photo_path,fonctions!fonction_id(libelle))').order('created_at',{ascending:false}).limit(200);if(error)throw error;S.cartes=data;
+  return `<h2>Cartes de service</h2><p class="hint">Cochez les cartes à imprimer : 10 par page A4. Le verso est identique pour tous et s’imprime une seule fois.</p>
+  <button class="btn" data-a="prt" data-i="r">Imprimer les recto</button><button class="btn sec" data-a="prt" data-i="v">Imprimer le verso</button>
+  <div style="margin-top:10px">${data.map(c=>`<div class="item"><label style="display:flex;gap:10px;align-items:center;margin:0;flex:1;color:inherit"><input type="checkbox" class="ck" value="${c.id}" style="width:auto;margin:0" ${c.statut==='valide'?'checked':''}><span><b>${esc(c.membres?.nom_complet)}</b><small>${c.membres?.matricule||''}</small></span></label><span data-a="showC" data-i="${c.id}">${tag(c.statut)} ›</span></div>`).join('')||'<p class="hint">Aucune carte : approuvez d’abord un dossier de membre.</p>'}</div>`},
+
+async rapports(){
+  const {data,error}=await SB.from('rapports').select('id,titre,statut,niveau_courant,created_at,projets!projet_id(code),structures!codir_id(nom)').order('created_at',{ascending:false}).limit(100);if(error)throw error;
+  return `<div class="row"><h2>Rapports</h2>${can('rapports.saisir')?'<button class="btn" data-a="newR">+ Nouveau rapport</button>':''}</div>
+  ${data.map(r=>`<div class="item" data-a="showR" data-i="${r.id}"><div><b>${esc(r.titre)}</b><small>${esc(r.projets?.code||'')} · ${esc(r.structures?.nom||'')} · chez : ${LB[r.niveau_courant]}</small></div>${tag(r.statut)}</div>`).join('')||'<p class="hint">Aucun rapport.</p>'}`},
+
+async projets(){
+  const [p,i]=await Promise.all([SB.from('projets').select('id,code,titre,statut').order('code'),SB.from('v_indicateurs_suivi').select('*')]);if(p.error)throw p.error;
+  return `<h2>Projets et indicateurs</h2>${p.data.map(x=>`<div class="box"><div class="row"><b>${esc(x.code)} · ${esc(x.titre)}</b><span class="tag">${esc(x.statut)}</span></div>${(i.data||[]).filter(k=>k.projet_id===x.id).map(k=>bar(k.intitule,k.valeur_realisee,k.unite,k.taux_realisation)).join('')||'<p class="hint">Aucun indicateur.</p>'}</div>`).join('')||'<p class="hint">Aucun projet visible.</p>'}`},
+
+async params(){
+  const {data}=await SB.from('parametres').select('cle,valeur');S.P=Object.fromEntries((data||[]).map(x=>[x.cle,x.valeur]));const P=S.P;
+  return `<h2>Réglages de l’organisation</h2><form id="pf" class="box"><label>Texte du verso (laissez-passer), validé par l’organisation</label><textarea name="carte.texte_laissez_passer">${esc(P['carte.texte_laissez_passer'])}</textarea>
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="carte.laissez_passer_actif" style="width:auto;margin:0" ${P['carte.laissez_passer_actif']===true?'checked':''}> Afficher « LAISSEZ PASSER » sur le verso</label>
+  <label>Durée de validité des cartes (mois, vide = sans expiration)</label><input name="carte.duree_validite_mois" type="number" min="1" value="${esc(P['carte.duree_validite_mois'])}">
+  <label>Coordonnées officielles affichées sur la carte</label><input name="organisation.contact" value="${esc(P['organisation.contact'])}">
+  <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="verification.afficher_photo" style="width:auto;margin:0" ${P['verification.afficher_photo']===true?'checked':''}> Afficher la photo à la vérification publique</label>
+  <button class="btn">Enregistrer</button></form><p class="hint">Les comptes utilisateurs se créent pour l’instant dans Supabase (menu Authentication).</p>`},
+params_i(){$('#pf').onsubmit=async e=>{e.preventDefault();const f=e.target,rows=[['carte.texte_laissez_passer',nn(f.elements['carte.texte_laissez_passer'].value)],['carte.laissez_passer_actif',f.elements['carte.laissez_passer_actif'].checked],['carte.duree_validite_mois',nn(f.elements['carte.duree_validite_mois'].value)==null?null:+f.elements['carte.duree_validite_mois'].value],['organisation.contact',nn(f.elements['organisation.contact'].value)],['verification.afficher_photo',f.elements['verification.afficher_photo'].checked]].map(([cle,valeur])=>({cle,valeur}));await ok(SB.from('parametres').upsert(rows,{onConflict:'cle'}),'Réglages enregistrés')}}
+};
+
+/* ---------- Zones géographiques en cascade ---------- */
+async function geo(el,on){el.innerHTML='';const add=async p=>{let q=SB.from('zones_geo').select('id,nom,niveau').order('nom');q=p?q.eq('parent_id',p):q.eq('niveau','province');const {data}=await q;if(!data?.length)return;const s=document.createElement('select');s.innerHTML=`<option value="">${p?'— niveau suivant (facultatif) —':'— province —'}</option>`+data.map(z=>`<option value="${z.id}">${esc(z.nom)} (${z.niveau.replace('_',' ')})</option>`).join('');s.onchange=()=>{while(s.nextSibling)s.nextSibling.remove();const l=[...el.querySelectorAll('select')].reverse().find(x=>x.value);on(l?l.value:null);if(s.value)add(s.value)};el.append(s)};await add(null)}
+
+/* ---------- Actions ---------- */
+const A={
+async newM(){
+  const {data:fn}=await SB.from('fonctions').select('id,libelle,type_structure').eq('actif',true).order('ordre');S.geoId=null;
+  open(`<h2>Nouveau membre</h2><form id="mf"><div class="grid2"><div><label>Type</label><select name="type"><option value="interne">Membre interne</option><option value="externe">Membre externe</option></select></div><div><label>Sexe</label><select name="sexe"><option value="">—</option><option value="M">Masculin</option><option value="F">Féminin</option></select></div></div>
+  <label>Nom *</label><input name="nom" required><div class="grid2"><div><label>Postnom</label><input name="postnom"></div><div><label>Prénom</label><input name="prenom"></div></div>
+  <div class="grid2"><div><label>Date de naissance</label><input name="date_naissance" type="date"></div><div><label>Téléphone (facultatif)</label><input name="telephone1" type="tel"></div></div>
+  <label>E-mail (facultatif)</label><input name="email" type="email"><label>Fonction</label><select name="fonction_id"><option value="">—</option>${(fn||[]).map(f=>`<option value="${f.id}">${esc(f.libelle)}</option>`).join('')}</select>
+  <label>Lieu d’affectation *</label><div id="gp"></div><label>Observations</label><textarea name="observations"></textarea>
+  <button class="btn" data-s="brouillon">Enregistrer le brouillon</button><button class="btn sec" data-s="en_attente">Enregistrer et soumettre</button></form>`);
+  geo($('#gp'),id=>S.geoId=id);
+  $('#mf').onsubmit=async e=>{e.preventDefault();const f=e.target,st=e.submitter?.dataset.s||'brouillon';if(!S.geoId)return toast('Choisissez au moins la province.',1);
+    const o=Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,nn(v)]));
+    const d=await SB.rpc('doublons_possibles',{p_nom:o.nom,p_postnom:o.postnom,p_prenom:o.prenom,p_date_naissance:o.date_naissance});
+    if(d.data?.length&&!confirm('Personne(s) similaire(s) déjà enregistrée(s) :\n'+d.data.map(x=>x.nom_complet+(x.matricule?' ('+x.matricule+')':'')).join('\n')+'\n\nEnregistrer quand même ?'))return;
+    const r=await ok(SB.from('membres').insert({...o,geo_id:S.geoId,statut:st,client_id:crypto.randomUUID()}).select('id').single(),'Dossier enregistré');if(r){close();go('membres')}}},
+async showM(id){
+  const {data:m,error}=await SB.from('membres').select('*,fonctions!fonction_id(libelle)').eq('id',id).single();if(error)return fail(error);
+  let ph='';if(m.photo_path){const u=await SB.storage.from('documents').createSignedUrl(m.photo_path,600);ph=u.data?.signedUrl||''}
+  const b=[];if(m.statut==='brouillon'&&can('membres.modifier'))b.push(['subM','Soumettre pour validation']);
+  if(m.statut==='en_attente'&&can('membres.valider'))b.push(['valM','Approuver et délivrer la carte']);
+  if(m.statut==='actif'&&can('membres.valider'))b.push(['stM','Suspendre','suspendu']);if(m.statut==='suspendu'&&can('membres.valider'))b.push(['stM','Réactiver','actif']);
+  if(['actif','suspendu','inactif'].includes(m.statut)&&can('membres.archiver'))b.push(['stM','Archiver','archive','dg']);
+  open(`<h2>${esc(m.nom_complet)}</h2>${ph?`<img src="${ph}" alt="" style="width:110px;height:130px;object-fit:cover;border-radius:6px">`:''}<p>${tag(m.statut)} ${m.matricule?'<b>'+m.matricule+'</b>':'<span class="hint">Matricule attribué à l’approbation</span>'}</p>
+  <p class="hint">${m.type==='interne'?'Membre interne':'Membre externe'} · ${esc(m.fonctions?.libelle||'sans fonction')}${m.telephone1?' · '+esc(m.telephone1):''}${m.email?' · '+esc(m.email):''}</p>${m.observations?'<p>'+esc(m.observations)+'</p>':''}
+  ${can('membres.modifier')&&m.statut!=='archive'?`<label class="btn sec" style="display:inline-block">Photo<input type="file" accept="image/*" capture="user" hidden data-i="${m.id}" id="pf"></label>`:''}
+  ${b.map(x=>`<button class="btn ${x[3]||''}" data-a="${x[0]}" data-i="${m.id}" data-x="${x[2]||''}">${x[1]}</button>`).join('')}`);
+  const pf=$('#pf');if(pf)pf.onchange=()=>A.photo(m.id,pf.files[0])},
+async photo(id,f){if(!f)return;try{const im=await createImageBitmap(f),k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const bl=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),p=`${S.uid}/photos/${id}-${Date.now()}.jpg`;
+  if(!await ok(SB.storage.from('documents').upload(p,bl,{upsert:true,contentType:'image/jpeg'})))return;
+  if(await ok(SB.from('membres').update({photo_path:p}).eq('id',id),'Photo enregistrée'))A.showM(id)}catch(e){fail(e)}},
+async subM(i){if(await ok(SB.from('membres').update({statut:'en_attente'}).eq('id',i),'Dossier soumis')){close();go('membres')}},
+async valM(i){const r=await ok(SB.rpc('valider_membre',{p_id:i}));if(r){toast('Approuvé. Matricule '+r.data+' et carte créés');close();go('membres')}},
+async stM(i,b){const m=b.dataset.x,mo=prompt('Motif (facultatif)')||null;if(await ok(SB.rpc('changer_statut_membre',{p_id:i,p_statut:m,p_motif:mo}),'Statut mis à jour')){close();go('membres')}},
+
+async showC(id){const c=S.cartes.find(x=>x.id===id);const h=await cardsHtml([c],'r');const P=await params();
+  open(`<h2>${esc(c.membres?.nom_complet)}</h2><div style="overflow:auto;padding-bottom:6px">${h}</div><p>${tag(c.statut)} délivrée le ${c.date_delivrance}${c.date_expiration?', expire le '+c.date_expiration:''}</p><div style="overflow:auto">${verso(P)}</div>
+  ${can('cartes.suspendre')?`${c.statut==='valide'?`<button class="btn sec" data-a="stC" data-i="${id}" data-x="suspendue">Suspendre</button>`:''}${c.statut==='suspendue'?`<button class="btn sec" data-a="stC" data-i="${id}" data-x="valide">Réactiver</button>`:''}${['valide','suspendue'].includes(c.statut)?`<button class="btn dg" data-a="stC" data-i="${id}" data-x="revoquee">Révoquer</button><button class="btn sec" data-a="repC" data-i="${c.membres?.id}">Remplacer (perdue)</button>`:''}`:''}`)},
+async stC(i,b){const mo=prompt('Motif (facultatif)')||null;if(await ok(SB.rpc('changer_statut_carte',{p_carte:i,p_statut:b.dataset.x,p_motif:mo}),'Carte mise à jour')){close();go('cartes')}},
+async repC(i){if(!confirm('Remplacer la carte ? L’ancienne ne sera plus valide.'))return;if(await ok(SB.rpc('remplacer_carte',{p_membre:i,p_motif:'Remplacement'}),'Nouvelle carte créée')){close();go('cartes')}},
+async prt(k){const ids=[...document.querySelectorAll('.ck:checked')].map(x=>x.value),P=await params();let h='';
+  if(k==='v')h=`<div class="pg">${Array(10).fill(verso(P)).join('')}</div>`;else{const l=S.cartes.filter(c=>ids.includes(c.id));if(!l.length)return toast('Cochez au moins une carte.',1);const x=await cardsHtml(l,'a');for(let i=0;i<x.length;i+=10)h+=`<div class="pg">${x.slice(i,i+10).join('')}</div>`}
+  $('#sheet').innerHTML=h;setTimeout(()=>window.print(),200)},
+
+async newR(){
+  const {data:pj}=await SB.from('projets').select('id,code,titre').in('statut',['approuve','en_cours']);
+  open(`<h2>Nouveau rapport</h2><form id="rf"><label>Projet *</label><select name="projet_id" id="rp" required><option value="">—</option>${(pj||[]).map(p=>`<option value="${p.id}">${esc(p.code)} · ${esc(p.titre)}</option>`).join('')}</select>
+  <label>Titre *</label><input name="titre" required><div class="grid2"><div><label>Du</label><input name="periode_debut" type="date"></div><div><label>Au</label><input name="periode_fin" type="date"></div></div>
+  <label>Résumé</label><textarea name="resume"></textarea><h3>Activité réalisée</h3><label>Titre</label><input name="a_titre"><div class="grid2"><div><label>Date</label><input name="a_date" type="date"></div><div><label>Lieu</label><input name="a_lieu"></div><div><label>Quantité réalisée</label><input name="a_qte" type="number" step="any" min="0"></div><div><label>Unité (m, ha, …)</label><input name="a_unite"></div><div><label>Participants (total)</label><input name="a_tot" type="number" min="0"></div><div><label>dont hommes</label><input name="a_h" type="number" min="0"></div><div><label>dont femmes</label><input name="a_f" type="number" min="0"></div></div>
+  <label>Indicateur alimenté par la quantité</label><select name="a_ind" id="ri"><option value="">—</option></select><button class="btn">Enregistrer le brouillon</button></form><p class="hint">Photos et documents : à ajouter dans la prochaine version.</p>`);
+  $('#rp').onchange=async e=>{const {data}=await SB.from('indicateurs').select('id,code,intitule').eq('projet_id',e.target.value).eq('type','quantitatif').eq('mode_agregation','somme');$('#ri').innerHTML='<option value="">—</option>'+(data||[]).map(i=>`<option value="${i.id}">${esc(i.code)} · ${esc(i.intitule)}</option>`).join('')};
+  $('#rf').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,nn(v)]));
+    const r=await ok(SB.from('rapports').insert({projet_id:o.projet_id,titre:o.titre,periode_debut:o.periode_debut,periode_fin:o.periode_fin,resume:o.resume,client_id:crypto.randomUUID()}).select('id').single());if(!r)return;
+    if(o.a_titre&&o.a_date){const a=await ok(SB.from('activites').insert({rapport_id:r.data.id,titre:o.a_titre,date_activite:o.a_date,lieu:o.a_lieu,quantite:o.a_qte,unite:o.a_unite,participants_total:o.a_tot,participants_hommes:o.a_h,participants_femmes:o.a_f,client_id:crypto.randomUUID()}).select('id').single());if(!a)return;
+      if(o.a_ind&&o.a_qte!=null&&!await ok(SB.from('activites_indicateurs').insert({activite_id:a.data.id,indicateur_id:o.a_ind,valeur:+o.a_qte})))return}
+    toast('Rapport enregistré. Ouvrez-le pour l’envoyer à la base.');close();go('rapports')}},
+async showR(id){
+  const [r,a,h,mod,tr]=await Promise.all([SB.from('rapports').select('*,projets!projet_id(code),structures!codir_id(nom)').eq('id',id).single(),SB.from('activites').select('*').eq('rapport_id',id),SB.from('rapports_historique').select('*').eq('rapport_id',id).order('id'),SB.rpc('rapport_modifiable',{p_id:id}),SB.rpc('peut_traiter_rapport',{p_id:id})]);
+  if(r.error)return fail(r.error);const x=r.data;
+  open(`<h2>${esc(x.titre)}</h2><p>${tag(x.statut)} chez : <b>${LB[x.niveau_courant]}</b><br><span class="hint">${esc(x.projets?.code)} · ${esc(x.structures?.nom)}</span></p>${x.resume?'<p>'+esc(x.resume)+'</p>':''}
+  ${(a.data||[]).map(t=>`<div class="box"><b>${esc(t.titre)}</b> · ${t.date_activite}<br>${t.quantite!=null?t.quantite+' '+esc(t.unite||'')+' · ':''}${t.participants_total!=null?t.participants_total+' participants (H '+(t.participants_hommes??'?')+', F '+(t.participants_femmes??'?')+')':''}${t.nb_associations?'<br>'+t.nb_associations+' associations, '+t.nb_adherents+' adhérents':''}</div>`).join('')}
+  ${(h.data||[]).length?'<h3>Historique</h3>'+h.data.map(z=>`<div class="hint">${z.created_at.slice(0,10)} · ${z.action==='soumis'?'envoyé':z.action==='valide'?'validé':'renvoyé'} (${LB[z.niveau]||z.niveau})${z.commentaire?' : '+esc(z.commentaire):''}</div>`).join(''):''}
+  <div style="margin-top:12px">${mod.data?`<button class="btn" data-a="subR" data-i="${id}">Envoyer à la base</button>`:''}${tr.data?`<button class="btn" data-a="valR" data-i="${id}">Valider et transmettre</button><button class="btn dg" data-a="renR" data-i="${id}">Renvoyer pour correction</button>`:''}</div>`)},
+async subR(i){if(await ok(SB.rpc('soumettre_rapport',{p_id:i}),'Rapport envoyé')){close();go('rapports')}},
+async valR(i){const c=prompt('Commentaire (facultatif)')||null;if(await ok(SB.rpc('valider_rapport',{p_id:i,p_commentaire:c}),'Rapport validé et transmis')){close();go('rapports')}},
+async renR(i){const m=prompt('Motif du renvoi (obligatoire)');if(!m)return;if(await ok(SB.rpc('renvoyer_rapport',{p_id:i,p_motif:m}),'Rapport renvoyé au comité directeur')){close();go('rapports')}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){e.preventDefault();Promise.resolve(A[b.dataset.a](b.dataset.i,b)).catch(fail)}});
+
+/* ---------- Cartes : rendu ---------- */
+async function params(){const {data}=await SB.from('parametres').select('cle,valeur');return Object.fromEntries((data||[]).map(x=>[x.cle,x.valeur]))}
+function qr(t){const q=qrcode(0,'M');q.addData(location.origin+location.pathname+'?v='+t);q.make();return q.createSvgTag({cellSize:3,margin:0,scalable:true})}
+async function cardsHtml(list,mode){
+  const P=await params(),paths=list.map(c=>c.membres?.photo_path).filter(Boolean),u={};
+  if(paths.length){const {data}=await SB.storage.from('documents').createSignedUrls(paths,3600);(data||[]).forEach(x=>u[x.path]=x.signedUrl)}
+  const h=list.map(c=>{const m=c.membres||{};return `<div class="cd"><div class="t">CARTE DE SERVICE</div>${u[m.photo_path]?`<img class="ph" src="${u[m.photo_path]}" alt="">`:'<div class="ph"></div>'}<div class="nm">${esc(m.nom_complet)}</div><div class="fn">${esc(m.fonctions?.libelle||'')}</div><div class="mt">${esc(m.matricule||'')}</div><img class="lg" src="logo.png" alt=""><div class="qr">${qr(c.jeton)}</div><div class="bd"><div>CHRISTUM ASBL${P['organisation.contact']?'<br>'+esc(P['organisation.contact']):''}<br>Délivrée le ${c.date_delivrance}${c.date_expiration?' · expire le '+c.date_expiration:''}</div></div></div>`});
+  return mode==='a'?h:h.join('')}
+function verso(P){const on=P['carte.laissez_passer_actif']===true,tx=P['carte.texte_laissez_passer'];
+  return `<div class="cd v">${on?`<div class="t">LAISSEZ PASSER</div><svg class="fl" viewBox="0 0 30 20"><rect width="30" height="20" fill="#0a7fe0"/><path d="M-2 22L32-2" stroke="#f7d618" stroke-width="6"/><path d="M-2 22L32-2" stroke="#ce1021" stroke-width="3.6"/><text x="2" y="9" font-size="7" fill="#f7d618">★</text></svg>`:'<div class="t">CHRISTUM ASBL</div>'}<div class="tx">${tx?esc(tx):'Texte officiel à compléter dans Réglages.'}</div></div>`}
+
+/* ---------- Démarrage ---------- */
+SB.auth.onAuthStateChange((e)=>{if(e==='PASSWORD_RECOVERY'){const p=prompt('Nouveau mot de passe (8 caractères minimum)');if(p)SB.auth.updateUser({password:p}).then(r=>r.error?fail(r.error):(toast('Mot de passe modifié'),start()))}});
+const tk=new URLSearchParams(location.search).get('v');
+if(tk)verif(tk);else SB.auth.getSession().then(({data})=>data.session?start():login());
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>
