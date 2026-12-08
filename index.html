@@ -45,7 +45,7 @@ label{font-size:13.5px;color:var(--g)}textarea{min-height:70px}
 .cd .lg{position:absolute;right:3mm;top:8mm;width:15mm;height:15mm;border-radius:50%}.cd .qr{position:absolute;right:3mm;top:24mm;width:15mm;height:15mm}.cd .qr svg{width:100%;height:100%}
 .cd .bd{position:absolute;left:0;right:0;bottom:0;height:13mm;background:#2f8fcf}.cd .bd div{position:absolute;left:12mm;right:0;top:2.5mm;bottom:0;background:#2b2b2b;color:#fff;padding:1.5mm 3mm;font-size:2.4mm;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}
 .cd.v .t{font-size:6.2mm;left:3mm;right:3mm;top:3mm}.cd.v .fl{position:absolute;left:50%;top:14mm;width:12mm;transform:translateX(-50%)}
-.cd.v .tx{position:absolute;left:0;right:0;bottom:0;height:26mm;background:#2f8fcf;color:#fff;font-weight:700;text-align:center;padding:3mm 4mm;font-size:3mm}
+.cd.v .tx{position:absolute;left:0;right:0;bottom:0;height:30mm;background:#2f8fcf;color:#fff;font-weight:700;padding:2.5mm 25mm 2mm 4mm;font-size:2.5mm;line-height:1.25;overflow:hidden}.cd.v .qr{right:2.5mm;bottom:2.5mm;top:auto;width:20mm;height:20mm;background:#fff;padding:1mm;border-radius:1mm;z-index:2}.tile[data-a]{cursor:pointer}
 #sheet{display:none}
 @media print{@page{size:A4;margin:5mm}body{background:#fff;padding:0}#app,#md,#toast{display:none!important}#sheet{display:block}.pg{display:grid;grid-template-columns:repeat(2,85.6mm);grid-auto-rows:54mm;gap:1mm;justify-content:center;break-after:page}.pg .cd{border:.2mm dashed #888;border-radius:0}}
 </style></head><body>
@@ -57,6 +57,7 @@ const SB=supabase.createClient('https://getllfivczzflpbtvmbi.supabase.co','sb_pu
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const S={perms:[],view:'accueil',q:'',st:''},can=p=>S.perms.includes(p),nn=v=>v===''||v==null?null:v;
 const LB={brouillon:'Brouillon',en_attente:'En attente',actif:'Actif',suspendu:'Suspendu',inactif:'Inactif',archive:'Archivé',valide:'Valide',suspendue:'Suspendue',revoquee:'Révoquée',remplacee:'Remplacée',expiree:'Expirée',en_revision:'En revision',renvoye:'Renvoyé',valide_final:'Validé (national)',comite_directeur:'Comité directeur',base:'Base',coordination_territoriale:'Coord. territoriale',coordination_provinciale:'Coord. provinciale',coordination_nationale:'Coord. nationale'};
+Object.assign(LB,{preparation:'En préparation',soumis:'Soumis',approuve:'Approuvé',en_cours:'En cours',termine:'Terminé'});
 const tag=s=>`<span class="tag ${s}">${LB[s]||s}</span>`;
 function toast(m,e){const t=$('#toast');t.textContent=m;t.className=e?'err show':'show';clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',4500)}
 const fail=e=>{console.error(e);toast(e?.message||String(e),1)};
@@ -80,44 +81,16 @@ function login(){
   <label>Mot de passe</label><input name="p" type="password" autocomplete="current-password" required>
   <button class="btn" style="width:100%">Se connecter</button>
   <p style="text-align:center"><a href="#" id="fp">Mot de passe oublié</a></p>
-   <p style="text-align:center">Pas encore de compte ? <a href="#" id="signupLink">Créer un compte / demander un accès</a></p>
-  <p class="hint">Compatible ordinateur, Android, iPhone et tablette. Android : menu ⋮ puis « Installer l’application » si proposé. iPhone : Partager puis « Sur l’écran d’accueil ».</p></form>`;
+  <p class="hint">Installer l’application : Android, menu ⋮ puis « Installer l’application ». iPhone, bouton Partager puis « Sur l’écran d’accueil ».</p></form>`;
   $('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const r=await SB.auth.signInWithPassword({email:f.get('e').trim(),password:f.get('p')});if(r.error)return fail({message:'Connexion refusée : e-mail ou mot de passe incorrect.'});start()};
   $('#fp').onclick=async e=>{e.preventDefault();const m=$('#lf').e.value.trim();if(!m)return toast('Saisissez d’abord votre e-mail',1);const r=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});r.error?fail(r.error):toast('E-mail de réinitialisation envoyé')};
-  $('#signupLink').onclick=e=>{e.preventDefault();register()};
-}
-function register(){
-  $('#app').innerHTML=`<form class="login" id="regf"><img src="logo.png" alt=""><h1>Demande de compte<br><small style="font-weight:400;color:var(--g)">CHRISTUM ASBL</small></h1>
-  <label>Nom complet *</label><input name="nom" required autocomplete="name">
-  <label>Adresse e-mail *</label><input name="email" type="email" required autocomplete="email">
-  <label>Téléphone (facultatif)</label><input name="telephone" type="tel">
-  <label>Mot de passe (8 caractères minimum) *</label><input name="pass" type="password" minlength="8" required autocomplete="new-password">
-  <label>Votre catégorie *</label><select name="categorie" required><option value="">— Choisir —</option><option value="comite_directeur">Comité directeur</option><option value="coordination">Bureau de coordination</option><option value="base">Comité / structure de base</option><option value="membre">Membre / autre fonction</option></select>
-  <label>Niveau du bureau ou de la structure *</label><select name="niveau" required><option value="">— Choisir —</option><option value="national">National</option><option value="provincial">Provincial</option><option value="territorial">Territorial</option><option value="base">Base / local</option><option value="non_applicable">Non applicable</option></select>
-  <label>Fonction souhaitée *</label><input name="fonction" required placeholder="Ex. secrétaire, chargé des projets, comptable…">
-  <label>Province / territoire / structure (si applicable)</label><input name="affectation">
-  <button class="btn" style="width:100%">Envoyer la demande</button>
-  <p class="hint">Pour protéger les données de CHRISTUM, un administrateur devra vérifier votre demande et attribuer les droits avant l’accès aux données.</p>
-  <p style="text-align:center"><a href="#" id="backLogin">Retour à la connexion</a></p></form>`;
-  $('#backLogin').onclick=e=>{e.preventDefault();login()};
-  $('#regf').onsubmit=async e=>{
-    e.preventDefault();const f=new FormData(e.target);
-    const {data,error}=await SB.auth.signUp({email:String(f.get('email')).trim(),password:f.get('pass'),options:{data:{
-      nom_complet:String(f.get('nom')).trim(),telephone:String(f.get('telephone')||'').trim(),
-      categorie_demandee:f.get('categorie'),niveau_demande:f.get('niveau'),
-      fonction_demandee:String(f.get('fonction')).trim(),affectation_demandee:String(f.get('affectation')||'').trim()
-    }}});
-    if(error)return fail(error);
-    $('#app').innerHTML=`<div class="login box"><h2>Demande envoyée</h2><p>Votre demande de compte a été transmise à Supabase. Si une confirmation par e-mail est activée, ouvrez le message reçu.</p><p><b>Important :</b> choisir une fonction ne donne pas automatiquement les autorisations. L’administrateur CHRISTUM doit vérifier la demande, activer le profil et attribuer les permissions dans la base de données.</p><button class="btn" id="backBtn">Retour à la connexion</button></div>`;
-    $('#backBtn').onclick=login;
-  };
 }
 async function start(){
   const {data:{user}}=await SB.auth.getUser();if(!user)return login();S.uid=user.id;
   const [p,pr]=await Promise.all([SB.rpc('mes_permissions'),SB.from('profils').select('email,nom_complet,actif').eq('id',user.id).maybeSingle()]);
   S.perms=p.data||[];S.me=pr.data;
   if(!S.me||!S.me.actif){await SB.auth.signOut();login();return toast('Compte non activé : contactez l’administrateur.',1)}
-  const N=[['accueil','Accueil',1],['membres','Membres',can('membres.voir')],['cartes','Cartes',can('cartes.voir')],['rapports','Rapports',can('rapports.voir')],['projets','Projets',can('projets.voir')],['documents','Documents',can('documents.voir')||can('rapports.voir')||can('projets.voir')||can('parametres.gerer')],['params','Réglages',can('parametres.gerer')]].filter(n=>n[2]);
+  const N=[['accueil','Accueil',1],['membres','Membres',can('membres.voir')],['cartes','Cartes',can('cartes.voir')],['rapports','Rapports',can('rapports.voir')],['projets','Projets',can('projets.voir')],['params','Réglages',can('parametres.gerer')]].filter(n=>n[2]);
   $('#app').innerHTML=`<header class="top"><img src="logo.png" alt=""><b>CHRISTUM ASBL<small>${esc(S.me.nom_complet||S.me.email)}</small></b><button class="btn sec" id="lo">Quitter</button></header><div class="wrap"><nav>${N.map(n=>`<a data-v="${n[0]}">${n[1]}</a>`).join('')}</nav><main id="main"></main></div>`;
   $('#lo').onclick=async()=>{await SB.auth.signOut();login()};
   document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>go(a.dataset.v));go('accueil');
@@ -129,7 +102,7 @@ const V={
 async accueil(){
   const [s,a,i]=await Promise.all([SB.rpc('stats_tableau_de_bord'),SB.from('v_alertes').select('*').limit(8),SB.from('v_indicateurs_suivi').select('intitule,valeur_realisee,unite,taux_realisation').limit(6)]);
   const d=s.data||{},T=[['membres_internes','Membres internes'],['membres_externes','Membres externes'],['membres_actifs','Membres actifs'],['comites_directeurs','Comités directeurs'],['cartes_en_attente','Dossiers à valider'],['cartes_valides','Cartes valides'],['cartes_expirees','Cartes expirées'],['cartes_suspendues_revoquees','Suspendues / révoquées'],['projets_en_preparation','Projets en préparation'],['projets_en_cours','Projets en cours'],['projets_termines','Projets terminés'],['activites_realisees','Activités comptées'],['rapports_en_revision','Rapports en revision'],['rapports_renvoyes','Rapports renvoyés']];
-  return `<h2>Tableau de bord</h2><div class="tiles">${T.map(([k,l])=>`<div class="tile"><b>${d[k]??0}</b><span>${l}</span></div>`).join('')}</div>
+  return `<h2>Tableau de bord</h2><div class="tiles">${T.map(([k,l])=>`<div class="tile" data-a="tile" data-i="${k}"><b>${d[k]??0}</b><span>${l}</span></div>`).join('')}</div>
   <h3>Alertes</h3>${(a.data||[]).map(x=>`<div class="box">${esc(x.libelle)}</div>`).join('')||'<p class="hint">Aucune alerte.</p>'}
   <h3>Avancement des indicateurs</h3>${(i.data||[]).map(x=>bar(x.intitule,x.valeur_realisee,x.unite,x.taux_realisation)).join('')||'<p class="hint">Aucun indicateur visible.</p>'}`},
 
@@ -155,33 +128,8 @@ async rapports(){
 
 async projets(){
   const [p,i]=await Promise.all([SB.from('projets').select('id,code,titre,statut').order('code'),SB.from('v_indicateurs_suivi').select('*')]);if(p.error)throw p.error;
-  return `<div class="row"><h2>Projets et indicateurs</h2>${can('projets.creer')?'<button class="btn" data-a="newP">+ Ajouter un projet</button>':''}</div>
-  <div class="tiles"><div class="tile"><b>${p.data.length}</b><span>Projet(s) enregistré(s)</span></div></div>
-  ${p.data.map(x=>`<div class="box"><div class="row"><b>${esc(x.code||'Sans code')} · ${esc(x.titre)}</b><span class="tag">${esc(LB[x.statut]||x.statut||'—')}</span></div>${(i.data||[]).filter(k=>k.projet_id===x.id).map(k=>bar(k.intitule,k.valeur_realisee,k.unite,k.taux_realisation)).join('')||'<p class="hint">Aucun indicateur.</p>'}</div>`).join('')||'<div class="box"><h3>Aucun projet pour le moment</h3><p class="hint">Le compteur est à 0. Appuyez sur « Ajouter un projet » pour ouvrir le formulaire.</p><p class="hint">Utilisez le bouton « Ajouter un projet » ci-dessus si votre compte dispose des autorisations nécessaires.</p></div>'}`},
+  return `<h2>Projets et indicateurs</h2>${p.data.map(x=>`<div class="box"><div class="row"><b>${esc(x.code)} · ${esc(x.titre)}</b><span class="tag">${esc(x.statut)}</span></div>${(i.data||[]).filter(k=>k.projet_id===x.id).map(k=>bar(k.intitule,k.valeur_realisee,k.unite,k.taux_realisation)).join('')||'<p class="hint">Aucun indicateur.</p>'}</div>`).join('')||'<p class="hint">Aucun projet visible.</p>'}`},
 
-async documents(){
-  if(!(can('documents.voir')||can('rapports.voir')||can('projets.voir')||can('parametres.gerer')))return '<h2>Documents</h2><p class="hint">Votre compte ne possède pas le droit de consulter les documents.</p>';
-  const folder=`${S.uid}/documents`;
-  const {data,error}=await SB.storage.from('documents').list(folder,{limit:100,sortBy:{column:'created_at',order:'desc'}});
-  if(error)throw error;
-  const files=(data||[]).filter(x=>x.name&&!x.name.startsWith('.'));
-  return `<div class="row"><h2>Documents et rapports</h2><button class="btn sec" id="exportDocList">Exporter la liste CSV</button></div>
-  <div class="box"><p>Importer un rapport PDF, Excel, PowerPoint, Word ou une image. Les fichiers sont conservés dans l'espace documentaire de votre compte. Taille maximale conseillée : 20 Mo par fichier.</p>
-  <form id="docUpload"><label>Choisir un fichier</label><input type="file" name="file" accept=".pdf,.xlsx,.xls,.csv,.pptx,.ppt,.docx,.doc,.jpg,.jpeg,.png,.webp" required><label>Nom / description (facultatif)</label><input name="description" maxlength="120" placeholder="Ex. Rapport trimestriel du territoire"><button class="btn">Importer le document</button></form>
-  <p class="hint">L'importation et le téléchargement conservent le fichier original. La conversion automatique d'un document en données de projet n'est pas incluse.</p></div>
-  <h3>Mes documents (${files.length})</h3>
-  ${files.map(f=>`<div class="item"><div><b>${esc(f.name.replace(/^.*__/,''))}</b><small>${f.metadata?.size?Math.round(f.metadata.size/1024)+' Ko · ':''}${f.created_at?new Date(f.created_at).toLocaleDateString('fr-FR'):''}</small></div><button class="btn sec" data-a="downloadDoc" data-i="${encodeURIComponent(f.name)}">Télécharger</button></div>`).join('')||'<p class="hint">Aucun document importé pour ce compte.</p>'}`;
-},
-documents_i(){
-  $('#docUpload').onsubmit=async e=>{
-    e.preventDefault();const f=new FormData(e.target),file=f.get('file');if(!file||!file.size)return toast('Choisissez un fichier.',1);
-    if(file.size>20*1024*1024)return toast('Fichier trop volumineux : maximum 20 Mo.',1);
-    const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');const path=`${S.uid}/documents/${Date.now()}__${safe}`;
-    const {error}=await SB.storage.from('documents').upload(path,file,{upsert:false,contentType:file.type||'application/octet-stream'});
-    if(error)return fail(error);toast('Document importé.');go('documents');
-  };
-  $('#exportDocList').onclick=()=>{const rows=[['Nom','Taille_octets','Date']];document.querySelectorAll('#main .item').forEach(el=>{const name=el.querySelector('b')?.textContent||'';const meta=el.querySelector('small')?.textContent||'';rows.push([name,meta,''])});const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='christum-liste-documents.csv';a.click();URL.revokeObjectURL(a.href)};
-},
 async params(){
   const {data}=await SB.from('parametres').select('cle,valeur');S.P=Object.fromEntries((data||[]).map(x=>[x.cle,x.valeur]));const P=S.P;
   return `<h2>Réglages de l’organisation</h2><form id="pf" class="box"><label>Texte du verso (laissez-passer), validé par l’organisation</label><textarea name="carte.texte_laissez_passer">${esc(P['carte.texte_laissez_passer'])}</textarea>
@@ -221,7 +169,7 @@ async showM(id){
   if(['actif','suspendu','inactif'].includes(m.statut)&&can('membres.archiver'))b.push(['stM','Archiver','archive','dg']);
   open(`<h2>${esc(m.nom_complet)}</h2>${ph?`<img src="${ph}" alt="" style="width:110px;height:130px;object-fit:cover;border-radius:6px">`:''}<p>${tag(m.statut)} ${m.matricule?'<b>'+m.matricule+'</b>':'<span class="hint">Matricule attribué à l’approbation</span>'}</p>
   <p class="hint">${m.type==='interne'?'Membre interne':'Membre externe'} · ${esc(m.fonctions?.libelle||'sans fonction')}${m.telephone1?' · '+esc(m.telephone1):''}${m.email?' · '+esc(m.email):''}</p>${m.observations?'<p>'+esc(m.observations)+'</p>':''}
-  ${can('membres.modifier')&&m.statut!=='archive'?`<label class="btn sec" style="display:inline-block">Caméra / galerie<input type="file" accept="image/*" hidden data-i="${m.id}" id="pf"></label>`:''}
+  ${can('membres.modifier')&&m.statut!=='archive'?`<label class="btn sec" style="display:inline-block">Photo<input type="file" accept="image/*" capture="user" hidden data-i="${m.id}" id="pf"></label>`:''}
   ${b.map(x=>`<button class="btn ${x[3]||''}" data-a="${x[0]}" data-i="${m.id}" data-x="${x[2]||''}">${x[1]}</button>`).join('')}`);
   const pf=$('#pf');if(pf)pf.onchange=()=>A.photo(m.id,pf.files[0])},
 async photo(id,f){if(!f)return;try{const im=await createImageBitmap(f),k=Math.min(1,480/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
@@ -241,38 +189,6 @@ async prt(k){const ids=[...document.querySelectorAll('.ck:checked')].map(x=>x.va
   if(k==='v')h=`<div class="pg">${Array(10).fill(verso(P)).join('')}</div>`;else{const l=S.cartes.filter(c=>ids.includes(c.id));if(!l.length)return toast('Cochez au moins une carte.',1);const x=await cardsHtml(l,'a');for(let i=0;i<x.length;i+=10)h+=`<div class="pg">${x.slice(i,i+10).join('')}</div>`}
   $('#sheet').innerHTML=h;setTimeout(()=>window.print(),200)},
 
-async downloadDoc(i){
-  const name=decodeURIComponent(i);const path=`${S.uid}/documents/${name}`;
-  const {data,error}=await SB.storage.from('documents').createSignedUrl(path,300,{download:name.replace(/^.*__/,'')});
-  if(error)return fail(error);if(data?.signedUrl)window.open(data.signedUrl,'_blank','noopener');else toast('Lien de téléchargement indisponible.',1);
-},
-async newP(){
-  if(!can('projets.creer'))return toast('Votre compte ne possède pas le droit de créer un projet.',1);
-  open(`<h2>Nouveau projet CHRISTUM</h2><form id="npf">
-  <label>Code / référence du projet *</label><input name="code" required placeholder="Ex. CHR-2026-001">
-  <label>Titre du projet *</label><input name="titre" required>
-  <label>Contexte et problème à résoudre</label><textarea name="contexte"></textarea>
-  <label>Objectif général</label><textarea name="objectif_general"></textarea>
-  <label>Objectifs spécifiques</label><textarea name="objectifs_specifiques"></textarea>
-  <label>Résultats attendus</label><textarea name="resultats_attendus"></textarea>
-  <label>Zone d’intervention</label><input name="zone_intervention" placeholder="Province, territoire, chefferie, groupement, village">
-  <div class="grid2"><div><label>Date de début</label><input name="date_debut" type="date"></div><div><label>Date de fin prévue</label><input name="date_fin" type="date"></div></div>
-  <div class="grid2"><div><label>Budget prévu (montant)</label><input name="budget_previsionnel" type="number" min="0" step="0.01"></div><div><label>Devise</label><select name="devise"><option value="USD">USD</option><option value="CDF">CDF</option><option value="EUR">EUR</option></select></div></div>
-  <label>Bailleur / partenaire financier</label><input name="bailleur">
-  <label>Responsable du projet</label><input name="responsable">
-  <label>Statut initial</label><select name="statut"><option value="brouillon">Brouillon</option><option value="en_preparation">En préparation</option></select>
-  <label>Remarques</label><textarea name="remarques"></textarea>
-  <button class="btn">Enregistrer le projet</button><button type="button" class="btn sec" id="cancelP">Annuler</button>
-  </form><p class="hint">Les champs du formulaire sont prêts côté interface. Les colonnes enregistrables doivent correspondre exactement au schéma de la table « projets » dans Supabase.</p>`);
-  $('#cancelP').onclick=close;
-  $('#npf').onsubmit=async e=>{
-    e.preventDefault();const f=new FormData(e.target);
-    const row={code:String(f.get('code')).trim(),titre:String(f.get('titre')).trim(),statut:f.get('statut'),client_id:crypto.randomUUID()};
-    // Ajouter uniquement les colonnes confirmées par le formulaire ne garantit pas leur présence dans le schéma Supabase.
-    const r=await ok(SB.from('projets').insert(row).select('id').single(),'Projet enregistré');
-    if(r){close();go('projets')}
-  };
-},
 async newR(){
   const {data:pj}=await SB.from('projets').select('id,code,titre').in('statut',['approuve','en_cours']);
   open(`<h2>Nouveau rapport</h2><form id="rf"><label>Projet *</label><select name="projet_id" id="rp" required><option value="">—</option>${(pj||[]).map(p=>`<option value="${p.id}">${esc(p.code)} · ${esc(p.titre)}</option>`).join('')}</select>
@@ -299,15 +215,64 @@ async renR(i){const m=prompt('Motif du renvoi (obligatoire)');if(!m)return;if(aw
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&A[b.dataset.a]){e.preventDefault();Promise.resolve(A[b.dataset.a](b.dataset.i,b)).catch(fail)}});
 
 /* ---------- Cartes : rendu ---------- */
+const CSEL='id,statut,jeton,date_delivrance,date_expiration,imprimee_le,membres!membre_id(id,nom_complet,matricule,photo_path,fonctions!fonction_id(libelle))';
 async function params(){const {data}=await SB.from('parametres').select('cle,valeur');return Object.fromEntries((data||[]).map(x=>[x.cle,x.valeur]))}
 function qr(t){const q=qrcode(0,'M');q.addData(location.origin+location.pathname+'?v='+t);q.make();return q.createSvgTag({cellSize:3,margin:0,scalable:true})}
 async function cardsHtml(list,mode){
   const P=await params(),paths=list.map(c=>c.membres?.photo_path).filter(Boolean),u={};
   if(paths.length){const {data}=await SB.storage.from('documents').createSignedUrls(paths,3600);(data||[]).forEach(x=>u[x.path]=x.signedUrl)}
-  const h=list.map(c=>{const m=c.membres||{};return `<div class="cd"><div class="t">CARTE DE SERVICE</div>${u[m.photo_path]?`<img class="ph" src="${u[m.photo_path]}" alt="">`:'<div class="ph"></div>'}<div class="nm">${esc(m.nom_complet)}</div><div class="fn">${esc(m.fonctions?.libelle||'')}</div><div class="mt">${esc(m.matricule||'')}</div><img class="lg" src="logo.png" alt=""><div class="qr">${qr(c.jeton)}</div><div class="bd"><div>CHRISTUM ASBL${P['organisation.contact']?'<br>'+esc(P['organisation.contact']):''}<br>Délivrée le ${c.date_delivrance}${c.date_expiration?' · expire le '+c.date_expiration:''}</div></div></div>`});
+  const h=list.map(c=>{const m=c.membres||{};return `<div class="cd"><div class="t">CARTE DE SERVICE</div>${u[m.photo_path]?`<img class="ph" src="${u[m.photo_path]}" alt="">`:'<div class="ph"></div>'}<div class="nm">${esc(m.nom_complet)}</div><div class="fn">${esc(m.fonctions?.libelle||'')}</div><div class="mt">${esc(m.matricule||'')}</div><img class="lg" src="logo.png" alt=""><div class="bd"><div>CHRISTUM ASBL${P['organisation.contact']?'<br>'+esc(P['organisation.contact']):''}<br>Délivrée le ${c.date_delivrance}${c.date_expiration?' · expire le '+c.date_expiration:''}</div></div></div>`});
   return mode==='a'?h:h.join('')}
-function verso(P){const on=P['carte.laissez_passer_actif']===true,tx=P['carte.texte_laissez_passer'];
-  return `<div class="cd v">${on?`<div class="t">LAISSEZ PASSER</div><svg class="fl" viewBox="0 0 30 20"><rect width="30" height="20" fill="#0a7fe0"/><path d="M-2 22L32-2" stroke="#f7d618" stroke-width="6"/><path d="M-2 22L32-2" stroke="#ce1021" stroke-width="3.6"/><text x="2" y="9" font-size="7" fill="#f7d618">★</text></svg>`:'<div class="t">CHRISTUM ASBL</div>'}<div class="tx">${tx?esc(tx):'Texte officiel à compléter dans Réglages.'}</div></div>`}
+function verso(P,c){const on=P['carte.laissez_passer_actif']===true,tx=P['carte.texte_laissez_passer'],mn=String(P['carte.mentions']||'').split('\n').map(x=>x.trim()).filter(Boolean);
+  return `<div class="cd v">${on?`<div class="t">LAISSEZ PASSER</div><svg class="fl" viewBox="0 0 30 20"><rect width="30" height="20" fill="#0a7fe0"/><path d="M-2 22L32-2" stroke="#f7d618" stroke-width="6"/><path d="M-2 22L32-2" stroke="#ce1021" stroke-width="3.6"/><text x="2" y="9" font-size="7" fill="#f7d618">★</text></svg>`:'<div class="t">CHRISTUM ASBL</div>'}<div class="tx">${tx?'<div>'+esc(tx)+'</div>':''}${mn.map(l=>'<div>'+esc(l)+'</div>').join('')}${!tx&&!mn.length?'Mentions administratives à compléter dans Réglages.':''}</div>${c?`<div class="qr">${qr(c.jeton)}</div>`:''}</div>`}
+const mir=a=>{const o=[];for(let j=0;j<a.length;j+=2)o.push(a[j+1]||'<div></div>',a[j]);return o}; // versos inversés pour l'impression recto-verso
+async function printCards(list,kinds){const P=await params(),R=await cardsHtml(list,'a'),W=list.map(c=>verso(P,c));let h='';
+  for(let i=0;i<list.length;i+=10){if(kinds.includes('r'))h+=`<div class="pg">${R.slice(i,i+10).join('')}</div>`;if(kinds.includes('v'))h+=`<div class="pg">${mir(W.slice(i,i+10)).join('')}</div>`}
+  $('#sheet').innerHTML=h;setTimeout(async()=>{window.print();if(confirm('Les cartes sont-elles imprimées ? OK = les marquer comme imprimées.'))await ok(SB.rpc('marquer_cartes_imprimees',{p_ids:list.map(c=>c.id)}),'Marquées comme imprimées')},250)}
+
+/* ---------- Surcharges : cartes, accueil, projets, réglages ---------- */
+V.cartes=async()=>{const {data,error}=await SB.from('cartes').select(CSEL).order('created_at',{ascending:false}).limit(200);if(error)throw error;S.cartes=data;
+  return `<div class="row"><h2>Cartes de service</h2><button class="btn" data-a="newC">+ Enregistrer une carte</button></div><p class="hint">Cochez les cartes à imprimer : 10 par page A4, recto puis verso (recto-verso sur le bord long).</p>
+  <button class="btn sec" data-a="prt" data-i="r">Recto</button><button class="btn sec" data-a="prt" data-i="v">Verso</button><button class="btn" data-a="prt" data-i="rv">Recto + verso</button>
+  <div style="margin-top:10px">${data.map(c=>`<div class="item"><label style="display:flex;gap:10px;align-items:center;margin:0;flex:1;color:inherit"><input type="checkbox" class="ck" value="${c.id}" style="width:auto;margin:0" ${c.statut==='valide'&&!c.imprimee_le?'checked':''}><span><b>${esc(c.membres?.nom_complet)}</b><small>${c.membres?.matricule||''}</small></span></label><span data-a="showC" data-i="${c.id}">${tag(c.statut)} <span class="tag ${c.imprimee_le?'valide':'en_attente'}">${c.imprimee_le?'Imprimée':'À imprimer'}</span> ›</span></div>`).join('')||'<p class="hint">Aucune carte. Appuyez sur « Enregistrer une carte ».</p>'}</div>`};
+V.projets=async()=>{const [p,i]=await Promise.all([SB.from('projets').select('id,code,titre,statut').order('code'),SB.from('v_indicateurs_suivi').select('*')]);if(p.error)throw p.error;
+  return `<div class="row"><h2>Projets</h2>${can('projets.gerer')?'<button class="btn" data-a="newP">+ Nouveau projet</button>':''}</div>${p.data.map(x=>`<div class="box"><div class="row" data-a="showP" data-i="${x.id}" style="cursor:pointer"><b>${esc(x.code)} · ${esc(x.titre)}</b>${tag(x.statut)}</div>${(i.data||[]).filter(k=>k.projet_id===x.id).map(k=>bar(k.intitule,k.valeur_realisee,k.unite,k.taux_realisation)).join('')}</div>`).join('')||'<p class="hint">Aucun projet visible.</p>'}`};
+V.params=async()=>{const {data}=await SB.from('parametres').select('cle,valeur');const P=Object.fromEntries((data||[]).map(x=>[x.cle,x.valeur])),ck=(k,t)=>`<label style="display:flex;gap:8px;align-items:center;color:inherit"><input type="checkbox" name="${k}" style="width:auto;margin:0" ${P[k]===true?'checked':''}> ${t}</label>`,tx=(k,t)=>`<label>${t}</label><textarea name="${k}">${esc(P[k])}</textarea>`;
+  return `<h2>Réglages</h2><form id="pf" class="box"><h3>Mentions administratives des cartes</h3>${tx('carte.mentions','Mentions affichées au verso (une par ligne)')}${tx('carte.texte_laissez_passer','Texte du laissez-passer, validé par l’organisation')}${ck('carte.laissez_passer_actif','Afficher « LAISSEZ PASSER » au verso')}<label>Coordonnées officielles (recto)</label><input name="organisation.contact" value="${esc(P['organisation.contact'])}"><label>Validité des cartes (mois, vide = sans expiration)</label><input name="carte.duree_validite_mois" type="number" min="1" value="${esc(P['carte.duree_validite_mois'])}"><h3>Sécurité</h3>${ck('securite.separation_taches','Séparation des tâches : personne n’approuve son propre dossier')}${ck('verification.afficher_photo','Photo sur la vérification publique')}<button class="btn">Enregistrer</button></form><p class="hint">Le QR code de chaque carte est créé automatiquement à l’approbation du dossier.</p>`};
+V.params_i=()=>{$('#pf').onsubmit=async e=>{e.preventDefault();const f=e.target.elements,r=[];['carte.mentions','carte.texte_laissez_passer','organisation.contact'].forEach(k=>r.push({cle:k,valeur:nn(f[k].value)}));r.push({cle:'carte.duree_validite_mois',valeur:nn(f['carte.duree_validite_mois'].value)==null?null:+f['carte.duree_validite_mois'].value});['carte.laissez_passer_actif','securite.separation_taches','verification.afficher_photo'].forEach(k=>r.push({cle:k,valeur:f[k].checked}));await ok(SB.from('parametres').upsert(r,{onConflict:'cle'}),'Réglages enregistrés')}};
+
+Object.assign(A,{
+async newC(){const [a,b]=await Promise.all([SB.from('cartes').select('id,membres!membre_id(nom_complet,matricule)').is('imprimee_le',null).eq('statut','valide'),SB.from('membres').select('id,nom_complet,type').eq('statut','en_attente')]);
+  open(`<h2>Enregistrer une carte</h2><p class="hint">Choisissez une personne déjà enregistrée dont la carte n’est pas encore imprimée.</p>${(a.data||[]).map(c=>`<div class="item" data-a="showC" data-i="${c.id}"><div><b>${esc(c.membres?.nom_complet)}</b><small>${c.membres?.matricule||''} · carte prête à imprimer</small></div><span>›</span></div>`).join('')}${(b.data||[]).map(m=>`<div class="item" data-a="${can('membres.valider')?'valM2':'showM'}" data-i="${m.id}"><div><b>${esc(m.nom_complet)}</b><small>Dossier en attente · ${can('membres.valider')?'approuver et créer la carte':'à faire approuver'}</small></div><span>›</span></div>`).join('')}${!(a.data||[]).length&&!(b.data||[]).length?'<p class="hint">Aucune personne en attente de carte. Enregistrez d’abord un membre.</p>':''}`)},
+async valM2(i){const r=await ok(SB.rpc('valider_membre',{p_id:i}));if(!r)return;toast('Approuvé. Matricule '+r.data);const {data}=await SB.from('cartes').select(CSEL).eq('membre_id',i).eq('statut','valide').single();if(data){S.cartes=[...(S.cartes||[]),data];A.showC(data.id)}},
+async showC(id){let c=(S.cartes||[]).find(x=>x.id===id);if(!c){c=(await SB.from('cartes').select(CSEL).eq('id',id).single()).data;S.cartes=[...(S.cartes||[]),c]}
+  const [h,P]=await Promise.all([cardsHtml([c],'r'),params()]);
+  open(`<h2>${esc(c.membres?.nom_complet)}</h2><p>${tag(c.statut)} <span class="tag ${c.imprimee_le?'valide':'en_attente'}">${c.imprimee_le?'Imprimée':'À imprimer'}</span> · ${c.membres?.matricule||''}</p><div style="display:flex;gap:10px;overflow:auto;padding-bottom:8px">${h}${verso(P,c)}</div><p class="hint">Gauche : recto (identité, photo, matricule). Droite : verso (QR de vérification et mentions).</p>
+  <button class="btn" data-a="prt1" data-i="${id}">Imprimer recto + verso</button>${can('cartes.suspendre')?`${c.statut==='valide'?`<button class="btn sec" data-a="stC" data-i="${id}" data-x="suspendue">Suspendre</button>`:''}${c.statut==='suspendue'?`<button class="btn sec" data-a="stC" data-i="${id}" data-x="valide">Réactiver</button>`:''}${['valide','suspendue'].includes(c.statut)?`<button class="btn dg" data-a="stC" data-i="${id}" data-x="revoquee">Révoquer</button><button class="btn sec" data-a="repC" data-i="${c.membres?.id}">Remplacer (perdue)</button>`:''}`:''}`)},
+async prt1(id){const c=S.cartes.find(x=>x.id===id);close();printCards([c],'rv')},
+async prt(k){const ids=[...document.querySelectorAll('.ck:checked')].map(x=>x.value),l=S.cartes.filter(c=>ids.includes(c.id));if(!l.length)return toast('Cochez au moins une carte.',1);printCards(l,k)},
+async tile(k){const D={membres_internes:['Membres internes','m',q=>q.eq('type','interne').neq('statut','archive')],membres_externes:['Membres externes','m',q=>q.eq('type','externe').neq('statut','archive')],membres_actifs:['Membres actifs','m',q=>q.eq('statut','actif')],cartes_en_attente:['Dossiers à valider','m',q=>q.eq('statut','en_attente')],cartes_valides:['Cartes valides','c',q=>q.eq('statut','valide')],cartes_expirees:['Cartes expirées','c',q=>q.eq('statut','valide').lt('date_expiration',new Date().toISOString().slice(0,10))],cartes_suspendues_revoquees:['Cartes suspendues / révoquées','c',q=>q.in('statut',['suspendue','revoquee'])],projets_en_preparation:['Projets en préparation','p',q=>q.in('statut',['preparation','soumis','approuve'])],projets_en_cours:['Projets en cours','p',q=>q.eq('statut','en_cours')],projets_termines:['Projets terminés','p',q=>q.eq('statut','termine')],comites_directeurs:['Comités directeurs','s',q=>q.eq('type','comite_directeur')],activites_realisees:['Activités comptées','a',q=>q],rapports_en_revision:['Rapports en revision','r',q=>q.eq('statut','en_revision')],rapports_renvoyes:['Rapports renvoyés','r',q=>q.eq('statut','renvoye')]};
+  const [t,kd,f]=D[k],T={m:['membres','id,nom_complet,statut,matricule'],c:['cartes',CSEL],p:['projets','id,code,titre,statut'],s:['structures','id,nom,statut'],a:['v_activites_comptees','activite_id,titre,date_activite,quantite,unite,participants_total'],r:['rapports','id,titre,statut,niveau_courant']}[kd];
+  const {data,error}=await f(SB.from(T[0]).select(T[1]).limit(100));if(error)return fail(error);if(kd==='c')S.cartes=data;
+  open(`<h2>${t}</h2>${(data||[]).map(x=>kd==='m'?`<div class="item" data-a="showM" data-i="${x.id}"><div><b>${esc(x.nom_complet)}</b><small>${x.matricule||''}</small></div>${tag(x.statut)}</div>`:kd==='c'?`<div class="item" data-a="showC" data-i="${x.id}"><div><b>${esc(x.membres?.nom_complet)}</b><small>${x.membres?.matricule||''}</small></div>${tag(x.statut)}</div>`:kd==='p'?`<div class="item" data-a="showP" data-i="${x.id}"><div><b>${esc(x.code)}</b><small>${esc(x.titre)}</small></div>${tag(x.statut)}</div>`:kd==='r'?`<div class="item" data-a="showR" data-i="${x.id}"><div><b>${esc(x.titre)}</b><small>chez : ${LB[x.niveau_courant]}</small></div>${tag(x.statut)}</div>`:kd==='s'?`<div class="box"><b>${esc(x.nom)}</b> ${tag(x.statut)}</div>`:`<div class="box"><b>${esc(x.titre)}</b><br><small>${x.date_activite} · ${x.quantite??''} ${esc(x.unite||'')} · ${x.participants_total??'?'} participants</small></div>`).join('')||'<p class="hint">Aucune donnée.</p>'}`)},
+async newP(){S.geoId=null;const [ax,cd]=await Promise.all([SB.from('axes').select('id,code,intitule').eq('statut','actif'),SB.from('structures').select('id,nom').eq('type','comite_directeur')]);const cb=(n,l)=>l.map(x=>`<label style="display:flex;gap:8px;align-items:center;color:inherit"><input type="checkbox" name="${n}" value="${x.id}" style="width:auto;margin:0"> ${esc(x.code?x.code+' · '+x.intitule:x.nom)}</label>`).join('');
+  open(`<h2>Nouveau projet</h2><form id="pj"><div class="grid2"><div><label>Code *</label><input name="code" required></div><div><label>Bailleur / partenaire</label><input name="bailleur"></div></div><label>Titre *</label><input name="titre" required><label>Description</label><textarea name="description"></textarea><label>Contexte</label><textarea name="contexte"></textarea><label>Objectif général</label><textarea name="objectif_general"></textarea><label>Objectifs spécifiques</label><textarea name="objectifs_specifiques"></textarea><label>Zone principale *</label><div id="gp"></div>
+  <div class="grid2"><div><label>Début</label><input name="date_debut" type="date"></div><div><label>Fin prévue</label><input name="date_fin_prevue" type="date"></div><div><label>Budget prévu</label><input name="budget_prevu" type="number" step="any" min="0"></div><div><label>Devise</label><input name="devise"></div><div><label>Population cible</label><input name="population_cible"></div><div><label>Bénéficiaires prévus</label><input name="beneficiaires_prevus" type="number" min="0"></div></div>
+  <label>Résultats attendus</label><textarea name="resultats_attendus"></textarea><label>Risques et difficultés</label><textarea name="risques"></textarea><h3>Axes d’activité</h3>${cb('ax',ax.data||[])||'<p class="hint">Aucun axe défini.</p>'}<h3>Comités directeurs exécutants</h3>${cb('cd',cd.data||[])||'<p class="hint">Aucun comité directeur enregistré.</p>'}<button class="btn">Créer le projet</button></form>`);
+  geo($('#gp'),id=>S.geoId=id);
+  $('#pj').onsubmit=async e=>{e.preventDefault();if(!S.geoId)return toast('Choisissez la zone principale.',1);const fd=new FormData(e.target),o=Object.fromEntries([...fd].filter(([k])=>k!=='ax'&&k!=='cd').map(([k,v])=>[k,nn(v)]));
+    const r=await ok(SB.from('projets').insert({...o,geo_id:S.geoId}).select('id').single());if(!r)return;const id=r.data.id;
+    await ok(SB.from('projets_zones').insert({projet_id:id,geo_id:S.geoId}));
+    if(fd.getAll('ax').length)await ok(SB.from('projets_axes').insert(fd.getAll('ax').map(a=>({projet_id:id,axe_id:a}))));
+    if(fd.getAll('cd').length)await ok(SB.from('projets_structures').insert(fd.getAll('cd').map(c=>({projet_id:id,structure_id:c}))));
+    toast('Projet créé');close();go('projets')}},
+async showP(id){const [p,i]=await Promise.all([SB.from('projets').select('*').eq('id',id).single(),SB.from('v_indicateurs_suivi').select('*').eq('projet_id',id)]);if(p.error)return fail(p.error);const x=p.data;
+  open(`<h2>${esc(x.code)} · ${esc(x.titre)}</h2><p>${tag(x.statut)}${x.bailleur?' · '+esc(x.bailleur):''}</p>${[['Description',x.description],['Contexte',x.contexte],['Objectif général',x.objectif_general],['Objectifs spécifiques',x.objectifs_specifiques],['Période',(x.date_debut||'?')+' → '+(x.date_fin_prevue||'?')],['Budget prévu',x.budget_prevu!=null?x.budget_prevu+' '+(x.devise||''):null],['Population cible',x.population_cible],['Bénéficiaires prévus',x.beneficiaires_prevus],['Résultats attendus',x.resultats_attendus],['Risques',x.risques]].filter(r=>r[1]).map(r=>`<p><b>${r[0]}</b><br>${esc(r[1])}</p>`).join('')}<h3>Indicateurs</h3>${(i.data||[]).map(k=>bar(k.intitule,k.valeur_realisee,k.unite,k.taux_realisation)).join('')||'<p class="hint">Aucun indicateur.</p>'}
+  ${can('projets.gerer')?`<button class="btn sec" data-a="newI" data-i="${id}">+ Indicateur</button><label>Statut du projet</label><select id="sp">${['preparation','soumis','approuve','en_cours','suspendu','termine','archive'].map(s=>`<option value="${s}" ${s===x.statut?'selected':''}>${LB[s]||s}</option>`).join('')}</select><button class="btn" data-a="stP" data-i="${id}">Changer le statut</button>`:''}<p class="hint">Planification, diagramme de Gantt, suivi et évaluations : prochaine étape.</p>`)},
+async stP(i){if(await ok(SB.from('projets').update({statut:$('#sp').value}).eq('id',i),'Statut mis à jour')){close();go('projets')}},
+async newI(pid){open(`<h2>Nouvel indicateur</h2><form id="if"><label>Code *</label><input name="code" required><label>Intitulé *</label><input name="intitule" required><label>Type</label><select name="type"><option value="quantitatif">Quantitatif</option><option value="pourcentage">Pourcentage</option><option value="qualitatif">Qualitatif</option></select><div class="grid2"><div><label>Unité</label><input name="unite"></div><div><label>Valeur de référence</label><input name="valeur_reference" type="number" step="any"></div><div><label>Cible prévue</label><input name="cible" type="number" step="any" min="0"></div><div><label>Source de vérification</label><input name="source_verification"></div></div><button class="btn">Ajouter</button></form>`);
+  $('#if').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,nn(v)]));if(await ok(SB.from('indicateurs').insert({...o,projet_id:pid}),'Indicateur ajouté'))A.showP(pid)}}
+});
 
 /* ---------- Démarrage ---------- */
 SB.auth.onAuthStateChange((e)=>{if(e==='PASSWORD_RECOVERY'){const p=prompt('Nouveau mot de passe (8 caractères minimum)');if(p)SB.auth.updateUser({password:p}).then(r=>r.error?fail(r.error):(toast('Mot de passe modifié'),start()))}});
