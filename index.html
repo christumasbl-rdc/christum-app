@@ -74,27 +74,37 @@ async function verif(t){
   $('#app').innerHTML=`<div class="ver"><img src="logo.png" width="80" alt=""><h2>CHRISTUM ASBL</h2><div class="st" style="background:${c}">${error?'Vérification impossible (connexion requise)':l}</div>${r&&r.nom_complet?`<div class="box" style="text-align:left"><b>${esc(r.nom_complet)}</b><br>Matricule : ${esc(r.matricule)}<br>Fonction : ${esc(r.fonction||'—')}<br>Organisation : ${esc(r.organisation||'—')}${r.date_expiration?'<br>Valable jusqu’au '+r.date_expiration:''}</div>`:''}<p class="hint">Le statut est lu en direct sur le serveur. Sans connexion Internet, une carte ne peut pas être vérifiée de façon fiable.</p></div>`;
 }
 
-/* ---------- Connexion ---------- */
-function login(){
+/* ---------- Connexion, inscription par code ---------- */
+const GOOGLE=false; // passer à true après avoir activé Google dans Supabase
+const Q=new URLSearchParams(location.search),DEV=Q.get('d');
+const TIP={android:'Android : ouvrez ce lien dans Chrome, puis menu ⋮ → « Installer l’application ».',iphone:'iPhone / iPad : ouvrez ce lien dans Safari, puis Partager → « Sur l’écran d’accueil ».',ordinateur:'Ordinateur : ouvrez ce lien dans Chrome ou Edge, puis cliquez sur l’icône d’installation dans la barre d’adresse.',tablette:'Tablette Android : Chrome → ⋮ → « Installer l’application ». iPad : Safari → Partager → « Sur l’écran d’accueil ».'};
+function login(mode){mode=mode||(Q.get('code')?'new':'in');const nw=mode==='new';
   $('#app').innerHTML=`<form class="login" id="lf"><img src="logo.png" alt=""><h1>CHRISTUM ASBL<br><small style="font-weight:400;color:var(--g)">Identification, comités et projets</small></h1>
-  <label>Adresse e-mail</label><input name="e" type="email" autocomplete="username" required>
-  <label>Mot de passe</label><input name="p" type="password" autocomplete="current-password" required>
-  <button class="btn" style="width:100%">Se connecter</button>
-  <p style="text-align:center"><a href="#" id="fp">Mot de passe oublié</a></p>
-  <p class="hint">Installer l’application : Android, menu ⋮ puis « Installer l’application ». iPhone, bouton Partager puis « Sur l’écran d’accueil ».</p></form>`;
-  $('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);const r=await SB.auth.signInWithPassword({email:f.get('e').trim(),password:f.get('p')});if(r.error)return fail({message:'Connexion refusée : e-mail ou mot de passe incorrect.'});start()};
-  $('#fp').onclick=async e=>{e.preventDefault();const m=$('#lf').e.value.trim();if(!m)return toast('Saisissez d’abord votre e-mail',1);const r=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});r.error?fail(r.error):toast('E-mail de réinitialisation envoyé')};
-}
+  <div class="row" style="justify-content:center;margin-bottom:8px"><button type="button" class="btn ${nw?'sec':''}" data-m="in">Se connecter</button><button type="button" class="btn ${nw?'':'sec'}" data-m="new">Créer mon compte</button></div>
+  ${nw?'<label>Nom complet</label><input name="n" required>':''}<label>Adresse e-mail</label><input name="e" type="email" autocomplete="username" required>
+  <label>Mot de passe</label><input name="p" type="password" minlength="8" autocomplete="${nw?'new-password':'current-password'}" required>
+  ${nw?`<label>Code d’invitation reçu *</label><input name="c" value="${esc(Q.get('code')||'')}" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" required>`:''}
+  <button class="btn" style="width:100%">${nw?'Créer mon compte':'Se connecter'}</button>${GOOGLE?'<button type="button" class="btn sec" id="gg" style="width:100%">Continuer avec Google</button>':''}
+  ${nw?'':'<p style="text-align:center"><a href="#" id="fp">Mot de passe oublié</a></p>'}<p class="hint">${TIP[DEV]||'Installer l’application : Android, menu ⋮ puis « Installer l’application ». iPhone, Partager puis « Sur l’écran d’accueil ».'}</p></form>`;
+  document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>login(b.dataset.m));
+  $('#lf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),em=f.get('e').trim();
+    if(!nw){const r=await SB.auth.signInWithPassword({email:em,password:f.get('p')});if(r.error)return fail({message:'Connexion refusée : e-mail ou mot de passe incorrect.'});return start()}
+    const v=await SB.rpc('code_valide',{p_code:f.get('c')});if(!v.data)return toast('Code invalide, expiré ou déjà utilisé.',1);
+    const r=await SB.auth.signUp({email:em,password:f.get('p'),options:{data:{nom_complet:f.get('n').trim()}}});if(r.error)return fail(r.error);
+    if(!r.data.session)return toast('Compte créé. Confirmez votre e-mail, puis connectez-vous : le code vous sera redemandé.');
+    const u=await SB.rpc('utiliser_invitation',{p_code:f.get('c')});if(u.error)return fail(u.error);start()};
+  if(GOOGLE)$('#gg').onclick=()=>SB.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href}});
+  const fp=$('#fp');if(fp)fp.onclick=async e=>{e.preventDefault();const m=$('#lf').e.value.trim();if(!m)return toast('Saisissez d’abord votre e-mail',1);const r=await SB.auth.resetPasswordForEmail(m,{redirectTo:location.origin+location.pathname});r.error?fail(r.error):toast('E-mail de réinitialisation envoyé')}}
+function codeScreen(){$('#app').innerHTML=`<form class="login" id="cf"><img src="logo.png" alt=""><h1>Code d’accès</h1><p>Saisissez le code reçu pour activer votre accès. Sans code valide, l’application reste fermée.</p><input id="cc" value="${esc(Q.get('code')||'')}" placeholder="XXXX-XXXX-XXXX-XXXX" autocapitalize="characters" required><button class="btn" style="width:100%">Valider</button><p style="text-align:center"><a href="#" id="lo2">Quitter</a></p></form>`;
+  $('#cf').onsubmit=async e=>{e.preventDefault();const r=await SB.rpc('utiliser_invitation',{p_code:$('#cc').value});if(r.error)return fail(r.error);toast('Accès activé');start()};$('#lo2').onclick=async e=>{e.preventDefault();await SB.auth.signOut();login('in')}}
 async function start(){
   const {data:{user}}=await SB.auth.getUser();if(!user)return login();S.uid=user.id;
   const [p,pr]=await Promise.all([SB.rpc('mes_permissions'),SB.from('profils').select('email,nom_complet,actif').eq('id',user.id).maybeSingle()]);
-  S.perms=p.data||[];S.me=pr.data;
-  if(!S.me||!S.me.actif){await SB.auth.signOut();login();return toast('Compte non activé : contactez l’administrateur.',1)}
-  const N=[['accueil','Accueil',1],['membres','Membres',can('membres.voir')],['cartes','Cartes',can('cartes.voir')],['rapports','Rapports',can('rapports.voir')],['projets','Projets',can('projets.voir')],['params','Réglages',can('parametres.gerer')]].filter(n=>n[2]);
-  $('#app').innerHTML=`<header class="top"><img src="logo.png" alt=""><b>CHRISTUM ASBL<small>${esc(S.me.nom_complet||S.me.email)}</small></b><button class="btn sec" id="lo">Quitter</button></header><div class="wrap"><nav>${N.map(n=>`<a data-v="${n[0]}">${n[1]}</a>`).join('')}</nav><main id="main"></main></div>`;
-  $('#lo').onclick=async()=>{await SB.auth.signOut();login()};
-  document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>go(a.dataset.v));go('accueil');
-}
+  S.perms=p.data||[];S.me=pr.data;if(!S.me||!S.me.actif)return codeScreen();
+  const N=[['accueil','Accueil',1],['membres','Membres',can('membres.voir')],['cartes','Cartes',can('cartes.voir')],['rapports','Rapports',can('rapports.voir')],['projets','Projets',can('projets.voir')],['acces','Accès',can('invitations.creer')||can('utilisateurs.gerer')],['params','Réglages',can('parametres.gerer')]].filter(n=>n[2]);
+  $('#app').innerHTML=`<header class="top"><img src="logo.png" alt=""><b>CHRISTUM ASBL<small>${esc(S.me.nom_complet||S.me.email)}</small></b><button class="btn sec" data-a="code" style="padding:8px 10px">Code</button><button class="btn sec" id="lo">Quitter</button></header><div class="wrap"><nav>${N.map(n=>`<a data-v="${n[0]}">${n[1]}</a>`).join('')}</nav><main id="main"></main></div>`;
+  $('#lo').onclick=async()=>{await SB.auth.signOut();login('in')};
+  document.querySelectorAll('nav a').forEach(a=>a.onclick=()=>go(a.dataset.v));go('accueil')}
 async function go(v){S.view=v;document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));$('#main').innerHTML='<p>Chargement…</p>';try{$('#main').innerHTML=await V[v]();(V[v+'_i']||(()=>{}))()}catch(e){fail(e);$('#main').innerHTML='<p>Une erreur est survenue. Vérifiez votre connexion.</p>'}}
 const bar=(r,c,u,t)=>`<div class="box"><b>${esc(r)}</b><div class="bar"><i style="width:${Math.min(100,t||0)}%"></i></div><small>${c!=null?c:0}${u?' '+esc(u):''} · ${t==null?'taux non calculable':t+' %'}</small></div>`;
 
@@ -272,6 +282,33 @@ async showP(id){const [p,i]=await Promise.all([SB.from('projets').select('*').eq
 async stP(i){if(await ok(SB.from('projets').update({statut:$('#sp').value}).eq('id',i),'Statut mis à jour')){close();go('projets')}},
 async newI(pid){open(`<h2>Nouvel indicateur</h2><form id="if"><label>Code *</label><input name="code" required><label>Intitulé *</label><input name="intitule" required><label>Type</label><select name="type"><option value="quantitatif">Quantitatif</option><option value="pourcentage">Pourcentage</option><option value="qualitatif">Qualitatif</option></select><div class="grid2"><div><label>Unité</label><input name="unite"></div><div><label>Valeur de référence</label><input name="valeur_reference" type="number" step="any"></div><div><label>Cible prévue</label><input name="cible" type="number" step="any" min="0"></div><div><label>Source de vérification</label><input name="source_verification"></div></div><button class="btn">Ajouter</button></form>`);
   $('#if').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,nn(v)]));if(await ok(SB.from('indicateurs').insert({...o,projet_id:pid}),'Indicateur ajouté'))A.showP(pid)}}
+});
+
+/* ---------- Accès et invitations ---------- */
+const PG=[['Membres',[['membres.voir','Voir les membres'],['membres.creer','Créer des dossiers'],['membres.modifier','Modifier les dossiers'],['membres.valider','Approuver les dossiers et cartes'],['membres.archiver','Archiver'],['membres.exporter','Exporter']]],['Cartes',[['cartes.voir','Voir les cartes'],['cartes.suspendre','Suspendre, révoquer, remplacer']]],['Rapports',[['rapports.voir','Voir les rapports'],['rapports.saisir','Rédiger et envoyer'],['rapports.valider','Valider ou renvoyer'],['rapports.exporter','Exporter']]],['Projets',[['projets.voir','Voir les projets'],['projets.gerer','Créer et modifier'],['projets.valider','Approuver les projets'],['axes.voir','Voir les axes'],['indicateurs.voir','Voir les indicateurs'],['indicateurs.saisir','Saisir les indicateurs'],['indicateurs.valider','Valider les indicateurs'],['activites.voir','Voir les activités'],['activites.saisir','Enregistrer des activités'],['activites.valider','Valider des activités']]],['Structures',[['structures.voir','Voir les structures'],['structures.gerer','Gérer les structures'],['associations.voir','Voir les associations'],['associations.gerer','Gérer les associations'],['bases.codes','Codes de base']]],['Autres',[['taches.voir','Voir les tâches'],['taches.attribuer','Attribuer des tâches'],['documents.voir','Voir les documents'],['documents.gerer','Gérer les documents'],['invitations.creer','Inviter à son tour']]]];
+const msgFor=(d,c,nom,j)=>`Bonjour ${nom},\nCHRISTUM ASBL vous invite à utiliser son application.\n\n1) Ouvrez ce lien : ${location.origin+location.pathname}?code=${c}&d=${d}\n2) ${TIP[d]}\n3) Appuyez sur « Créer mon compte » et saisissez ce code : ${c}\n\nCode à usage unique, valable ${j} jours. Sur un autre appareil, connectez-vous ensuite avec le même e-mail et le même mot de passe.`;
+const ST={en_attente:'Code en attente',utilisee:'Compte actif',revoquee:'Révoquée',expiree:'Expirée'};
+V.acces=async()=>{const {data,error}=await SB.rpc('liste_invitations');if(error)throw error;
+  return `<div class="row"><h2>Accès et invitations</h2><button class="btn" data-a="newInv">+ Inviter une personne</button></div><p class="hint">Chaque invitation donne un code à usage unique et seulement les accès cochés. Pour modifier les accès d’une personne, envoyez-lui un nouveau code.</p>${(data||[]).map(x=>`<div class="box"><div class="row"><b>${esc(x.etiquette)}</b><span class="tag ${x.statut==='utilisee'?(x.actif?'valide':'revoquee'):x.statut==='en_attente'?'en_attente':'revoquee'}">${x.statut==='utilisee'&&!x.actif?'Compte désactivé':ST[x.statut]}</span></div><div class="hint">${x.email?esc(x.email)+' · ':''}${(x.perms||[]).length} accès · ${x.statut==='en_attente'?'expire le '+x.expire_le.slice(0,10):'créée le '+x.created_at.slice(0,10)}</div>${x.statut==='en_attente'?`<button class="btn dg" data-a="revInv" data-i="${x.id}">Révoquer le code</button>`:''}${x.statut==='utilisee'&&x.actif?`<button class="btn dg" data-a="desU" data-i="${x.utilise_par}">Désactiver le compte</button>`:''}</div>`).join('')||'<p class="hint">Aucune invitation pour le moment.</p>'}`};
+Object.assign(A,{
+async newInv(){S.geoId=null;const {data:st}=await SB.from('structures').select('id,nom,type').order('nom');
+  open(`<h2>Inviter une personne</h2><form id="vf"><label>Nom ou fonction de la personne *</label><input name="et" required>
+  ${can('utilisateurs.gerer')?'<label style="display:flex;gap:8px;align-items:center;color:inherit"><input type="checkbox" name="nat" style="width:auto;margin:0"> Accès national (toutes les zones)</label>':''}<label>Zone accessible (son périmètre) *</label><div id="gp"></div>
+  <label>Structure de rattachement (comité directeur, base…)</label><select name="st"><option value="">—</option>${(st||[]).map(x=>`<option value="${x.id}">${esc(x.nom)} (${LB[x.type]||x.type})</option>`).join('')}</select>
+  <h3>Accès accordés</h3>${PG.map(([g,l])=>{const v=l.filter(x=>can(x[0]));return v.length?`<b>${g}</b>`+v.map(x=>`<label style="display:flex;gap:8px;align-items:center;color:inherit"><input type="checkbox" name="pm" value="${x[0]}" style="width:auto;margin:0"> ${x[1]}</label>`).join(''):''}).join('')}
+  <h3>Appareil(s) de la personne</h3>${[['android','Android'],['iphone','iPhone / iPad'],['tablette','Tablette'],['ordinateur','Ordinateur']].map(x=>`<label style="display:flex;gap:8px;align-items:center;color:inherit"><input type="checkbox" name="dv" value="${x[0]}" style="width:auto;margin:0"> ${x[1]}</label>`).join('')}
+  <label>Validité du code (jours, 1 à 30)</label><input name="j" type="number" min="1" max="30" value="7"><button class="btn">Générer le code et le lien</button></form>`);
+  geo($('#gp'),id=>S.geoId=id);
+  $('#vf').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),pm=f.getAll('pm'),dv=f.getAll('dv'),nat=f.get('nat')==='on';
+    if(!pm.length)return toast('Cochez au moins un accès.',1);if(!dv.length)return toast('Choisissez au moins un appareil.',1);if(!nat&&!S.geoId)return toast('Choisissez la zone de la personne.',1);
+    const r=await ok(SB.rpc('creer_invitation',{p_etiquette:f.get('et'),p_perms:pm,p_geo:nat?null:S.geoId,p_structure:nn(f.get('st')),p_national:nat,p_jours:+f.get('j')||7,p_appareils:dv}));if(!r)return;
+    const c=r.data,nom=f.get('et');S.msgs=dv.map(d=>msgFor(d,c,nom,+f.get('j')||7));
+    open(`<h2>Invitation créée</h2><p>Code à usage unique :</p><p style="font-size:24px;font-weight:700;letter-spacing:1px;color:var(--bd)">${c}</p><p class="hint">Ce code n’est affiché qu’une seule fois. S’il est perdu, révoquez-le et créez-en un autre.</p>${dv.map((d,n)=>`<div class="box"><b>${({android:'Android',iphone:'iPhone / iPad',tablette:'Tablette',ordinateur:'Ordinateur'})[d]}</b><textarea readonly style="min-height:150px">${esc(S.msgs[n])}</textarea><button class="btn" data-a="shr" data-i="${n}">Partager (WhatsApp, e-mail…)</button><button class="btn sec" data-a="cpy" data-i="${n}">Copier</button></div>`).join('')}`)}},
+async shr(i){const t=S.msgs[i];if(navigator.share)navigator.share({text:t}).catch(()=>{});else{await navigator.clipboard.writeText(t);toast('Message copié')}},
+async cpy(i){try{await navigator.clipboard.writeText(S.msgs[i]);toast('Message copié')}catch(e){toast('Copie impossible : sélectionnez le texte.',1)}},
+async revInv(i){if(confirm('Révoquer ce code ?')&&await ok(SB.rpc('revoquer_invitation',{p_id:i}),'Code révoqué'))go('acces')},
+async desU(i){if(confirm('Désactiver ce compte ? La personne perdra tout accès.')&&await ok(SB.rpc('desactiver_compte',{p_user:i}),'Compte désactivé'))go('acces')},
+async code(){const c=prompt('Saisissez le nouveau code d’accès reçu');if(!c)return;if(await ok(SB.rpc('utiliser_invitation',{p_code:c}),'Nouveaux accès activés'))start()}
 });
 
 /* ---------- Démarrage ---------- */

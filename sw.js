@@ -1,6 +1,6 @@
 // Met en cache l'application pour un démarrage rapide, même avec une connexion faible.
 // Les données (Supabase) ne sont JAMAIS mises en cache ici : elles viennent toujours du serveur.
-const V='christum-v2',F=['./','index.html','manifest.webmanifest','logo.png','icon-192.png'];
+const V='christum-v3',F=['./','index.html','manifest.webmanifest','logo.png','icon-192.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
